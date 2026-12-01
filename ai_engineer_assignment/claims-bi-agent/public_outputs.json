@@ -1,0 +1,617 @@
+[
+ {
+  "answer": "**Claims: 1,791**\n\nScope: status: approved; last month by approval date: 2026-10-01 to 2026-10-31.",
+  "sql": [
+   "SELECT COUNT(DISTINCT c.claim_id) AS claim_count FROM claim_current AS c WHERE c.status IN ('approved') AND c.approved_date >= CAST('2026-10-01' AS DATE) AND c.approved_date < CAST('2026-11-01' AS DATE)"
+  ],
+  "status": "success",
+  "question": "How many approved claims were there last month?",
+  "as_of": "2026-11-30",
+  "scope": {
+   "claim_status": "approved",
+   "date_basis": "approved_date",
+   "period": "last month",
+   "start_date": "2026-10-01",
+   "end_date_exclusive": "2026-11-01",
+   "description": "status: approved; last month by approval date: 2026-10-01 to 2026-10-31"
+  },
+  "data": {
+   "columns": [
+    "claim_count"
+   ],
+   "rows": [
+    [
+     1791
+    ]
+   ]
+  },
+  "latency_ms": 108,
+  "pipeline": "fast-path",
+  "models": [],
+  "tokens": 0,
+  "path": [
+   "Decision layer (code, 0.0 ms)",
+   "Value normalizer (0 ms)",
+   "SQL compiler (0 ms)",
+   "SQL executed (1 rows, 108 ms)",
+   "Answer formatting"
+  ],
+  "path_summary": "Decision layer (code, 0.0 ms) > Value normalizer (0 ms) > SQL compiler (0 ms) > SQL executed (1 rows, 108 ms) > Answer formatting",
+  "warnings": []
+ },
+ {
+  "answer": "| Month | Claim amount (SGD) |\n|---|---|\n| 2025-11 | 146,831.95 |\n| 2025-12 | 143,193.37 |\n| 2026-01 | 148,819.26 |\n| 2026-02 | 135,740.44 |\n| 2026-03 | 144,364.25 |\n| 2026-04 | 140,808.73 |\n| 2026-05 | 145,676.57 |\n| 2026-06 | 146,239.54 |\n| 2026-07 | 151,229.07 |\n| 2026-08 | 150,268.32 |\n| 2026-09 | 144,155.28 |\n| 2026-10 | 153,004.06 |\n\nTotal Claim amount (SGD): 1,750,330.84\n\nKey findings:\n- Claim amount (SGD): highest in 2026-10 (153,004.06), lowest in 2026-02 (135,740.44); 2025-11 to 2026-10: +4.2%.\n\nScope: status: approved; last 12 complete months by approval date: 2025-11-01 to 2026-10-31.",
+  "sql": [
+   "SELECT STRFTIME(DATE_TRUNC('MONTH', c.approved_date), '%Y-%m') AS month, ROUND(SUM(c.claim_amt_sgd), 2) AS amount_sgd_sum FROM claim_current AS c WHERE c.status IN ('approved') AND c.approved_date >= CAST('2025-11-01' AS DATE) AND c.approved_date < CAST('2026-11-01' AS DATE) GROUP BY 1 ORDER BY month"
+  ],
+  "status": "success",
+  "question": "What is the total approved claim amount in SGD for the last 12 months, by month?",
+  "as_of": "2026-11-30",
+  "scope": {
+   "claim_status": "approved",
+   "date_basis": "approved_date",
+   "period": "last 12 complete months",
+   "start_date": "2025-11-01",
+   "end_date_exclusive": "2026-11-01",
+   "description": "status: approved; last 12 complete months by approval date: 2025-11-01 to 2026-10-31"
+  },
+  "data": {
+   "columns": [
+    "month",
+    "amount_sgd_sum"
+   ],
+   "rows": [
+    [
+     "2025-11",
+     146831.95
+    ],
+    [
+     "2025-12",
+     143193.37
+    ],
+    [
+     "2026-01",
+     148819.26
+    ],
+    [
+     "2026-02",
+     135740.44
+    ],
+    [
+     "2026-03",
+     144364.25
+    ],
+    [
+     "2026-04",
+     140808.73
+    ],
+    [
+     "2026-05",
+     145676.57
+    ],
+    [
+     "2026-06",
+     146239.54
+    ],
+    [
+     "2026-07",
+     151229.07
+    ],
+    [
+     "2026-08",
+     150268.32
+    ],
+    [
+     "2026-09",
+     144155.28
+    ],
+    [
+     "2026-10",
+     153004.06
+    ]
+   ]
+  },
+  "latency_ms": 110,
+  "pipeline": "fast-path",
+  "models": [],
+  "tokens": 0,
+  "path": [
+   "Decision layer (code, 0.0 ms)",
+   "Value normalizer (0 ms)",
+   "SQL compiler (0 ms)",
+   "SQL executed (12 rows, 110 ms)",
+   "Answer formatting"
+  ],
+  "path_summary": "Decision layer (code, 0.0 ms) > Value normalizer (0 ms) > SQL compiler (0 ms) > SQL executed (12 rows, 110 ms) > Answer formatting",
+  "warnings": []
+ },
+ {
+  "answer": "| Country | Average claim (SGD) |\n|---|---|\n| VN | 83.69 |\n| Unknown | 82.54 |\n| SG | 82.44 |\n| MY | 82.30 |\n| ID | 81.83 |\n\nKey findings:\n- Average claim (SGD): highest for VN (83.69), lowest for ID (81.83).\n\nScope: status: approved (default for amounts).",
+  "sql": [
+   "SELECT COALESCE(p.country_code, 'Unknown') AS country, ROUND(AVG(c.claim_amt_sgd), 2) AS amount_sgd_avg FROM claim_current AS c LEFT JOIN provider_dim AS p ON p.provider_id = c.provider_id WHERE c.status = 'approved' GROUP BY 1 ORDER BY amount_sgd_avg DESC, country"
+  ],
+  "status": "success",
+  "question": "What is the average claim size by country?",
+  "as_of": "2026-11-30",
+  "scope": {
+   "claim_status": "approved (default)",
+   "description": "status: approved (default for amounts)"
+  },
+  "data": {
+   "columns": [
+    "country",
+    "amount_sgd_avg"
+   ],
+   "rows": [
+    [
+     "VN",
+     83.69
+    ],
+    [
+     "Unknown",
+     82.54
+    ],
+    [
+     "SG",
+     82.44
+    ],
+    [
+     "MY",
+     82.3
+    ],
+    [
+     "ID",
+     81.83
+    ]
+   ]
+  },
+  "latency_ms": 108,
+  "pipeline": "fast-path",
+  "models": [],
+  "tokens": 0,
+  "path": [
+   "Decision layer (code, 0.0 ms)",
+   "Value normalizer (0 ms)",
+   "SQL compiler (0 ms)",
+   "SQL executed (5 rows, 108 ms)",
+   "Answer formatting"
+  ],
+  "path_summary": "Decision layer (code, 0.0 ms) > Value normalizer (0 ms) > SQL compiler (0 ms) > SQL executed (5 rows, 108 ms) > Answer formatting",
+  "warnings": []
+ },
+ {
+  "answer": "| Provider ID | Provider | Claim amount (SGD) |\n|---|---|---|\n| 1 | Harbour Family Clinic 1 | 274,770.03 |\n| 2 | Southbay Hospital 2 | 157,427.95 |\n| 3 | Central Medical 3 | 104,798.12 |\n| 4 | Riverside Hospital 4 | 82,237.59 |\n| 5 | Cedar Clinic 5 | 79,367.76 |\n| 6 | Lakeside Family Clinic 6 | 57,709.06 |\n| 7 | Parkway Clinic 7 | 52,794.96 |\n| 8 | Cedar Clinic 8 | 46,422.21 |\n| 9 | Lotus Dental 9 | 41,299.07 |\n| 11 | Riverside Family Clinic 11 | 39,355.45 |\n\nKey findings:\n- Claim amount (SGD): highest for Harbour Family Clinic 1 (274,770.03), lowest for Riverside Family Clinic 11 (39,355.45).\n\nScope: status: approved (default for amounts).\nNotes: 15,974 claims with an unknown provider were left out of this ranking.",
+  "sql": [
+   "SELECT p.canonical_provider_id AS provider_id, p.canonical_name AS provider, ROUND(SUM(c.claim_amt_sgd), 2) AS amount_sgd_sum FROM claim_current AS c LEFT JOIN provider_dim AS p ON p.provider_id = c.provider_id WHERE c.status = 'approved' AND NOT p.canonical_provider_id IS NULL GROUP BY 1, 2 ORDER BY amount_sgd_sum DESC, provider LIMIT 10",
+   "SELECT COUNT(DISTINCT c.claim_id) AS excluded_claims FROM claim_current AS c LEFT JOIN provider_dim AS p ON p.provider_id = c.provider_id WHERE c.status = 'approved' AND NOT (NOT p.canonical_provider_id IS NULL)"
+  ],
+  "status": "success",
+  "question": "Who are the top 10 providers by claim amount?",
+  "as_of": "2026-11-30",
+  "scope": {
+   "claim_status": "approved (default)",
+   "description": "status: approved (default for amounts)"
+  },
+  "data": {
+   "columns": [
+    "provider_id",
+    "provider",
+    "amount_sgd_sum"
+   ],
+   "rows": [
+    [
+     1,
+     "Harbour Family Clinic 1",
+     274770.03
+    ],
+    [
+     2,
+     "Southbay Hospital 2",
+     157427.95
+    ],
+    [
+     3,
+     "Central Medical 3",
+     104798.12
+    ],
+    [
+     4,
+     "Riverside Hospital 4",
+     82237.59
+    ],
+    [
+     5,
+     "Cedar Clinic 5",
+     79367.76
+    ],
+    [
+     6,
+     "Lakeside Family Clinic 6",
+     57709.06
+    ],
+    [
+     7,
+     "Parkway Clinic 7",
+     52794.96
+    ],
+    [
+     8,
+     "Cedar Clinic 8",
+     46422.21
+    ],
+    [
+     9,
+     "Lotus Dental 9",
+     41299.07
+    ],
+    [
+     11,
+     "Riverside Family Clinic 11",
+     39355.45
+    ]
+   ]
+  },
+  "latency_ms": 265,
+  "pipeline": "fast-path",
+  "models": [],
+  "tokens": 0,
+  "path": [
+   "Decision layer (code, 16.0 ms)",
+   "Value normalizer (0 ms)",
+   "SQL compiler (0 ms)",
+   "SQL executed (10 rows, 125 ms)",
+   "Answer formatting"
+  ],
+  "path_summary": "Decision layer (code, 16.0 ms) > Value normalizer (0 ms) > SQL compiler (0 ms) > SQL executed (10 rows, 125 ms) > Answer formatting",
+  "warnings": [
+   "15,974 claims with an unknown provider were left out of this ranking"
+  ]
+ },
+ {
+  "answer": "| Provider type | Providers |\n|---|---|\n| GP | 240 |\n| Specialist | 83 |\n| Dental | 45 |\n| Hospital | 32 |\n\nKey findings:\n- Providers: highest for GP (240), lowest for Hospital (32).\n\nScope: source: provider master list.\nNotes: duplicate provider records are merged.",
+  "sql": [
+   "SELECT COALESCE(p.provider_type, 'Unknown') AS provider_type, COUNT(DISTINCT p.canonical_provider_id) AS provider_count FROM provider_dim AS p GROUP BY 1 ORDER BY provider_count DESC, provider_type"
+  ],
+  "status": "success",
+  "question": "How many providers do we have by type?",
+  "as_of": "2026-11-30",
+  "scope": {
+   "description": "source: provider master list"
+  },
+  "data": {
+   "columns": [
+    "provider_type",
+    "provider_count"
+   ],
+   "rows": [
+    [
+     "GP",
+     240
+    ],
+    [
+     "Specialist",
+     83
+    ],
+    [
+     "Dental",
+     45
+    ],
+    [
+     "Hospital",
+     32
+    ]
+   ]
+  },
+  "latency_ms": 108,
+  "pipeline": "fast-path",
+  "models": [],
+  "tokens": 0,
+  "path": [
+   "Decision layer (code, 15.0 ms)",
+   "Value normalizer (0 ms)",
+   "SQL compiler (0 ms)",
+   "SQL executed (4 rows, 93 ms)",
+   "Answer formatting"
+  ],
+  "path_summary": "Decision layer (code, 15.0 ms) > Value normalizer (0 ms) > SQL compiler (0 ms) > SQL executed (4 rows, 93 ms) > Answer formatting",
+  "warnings": [
+   "duplicate provider records are merged"
+  ]
+ },
+ {
+  "answer": "| ICD | Diagnosis | Claims |\n|---|---|---|\n| X001 | Acute upper respiratory infection - variant 1 | 6,296 |\n| X002 | Essential hypertension - variant 1 | 3,991 |\n| X003 | Type 2 diabetes - variant 1 | 2,949 |\n| X004 | Acute gastroenteritis - variant 1 | 2,528 |\n| X005 | Low back pain - variant 1 | 1,989 |\n| X006 | Allergic rhinitis - variant 1 | 1,806 |\n| X007 | Migraine - variant 1 | 1,651 |\n| X008 | Urinary tract infection - variant 1 | 1,515 |\n| X009 | Dermatitis - variant 1 | 1,345 |\n| X010 | Asthma - variant 1 | 1,285 |\n\nKey findings:\n- Claims: highest for Acute upper respiratory infection - variant 1 (6,296), lowest for Asthma - variant 1 (1,285).\n\nScope: status: all except voided (default for counts).",
+  "sql": [
+   "SELECT dg.icd_code AS icd_code, COALESCE(dg.diagnosis, 'Unknown ICD') AS diagnosis, COUNT(DISTINCT c.claim_id) AS claim_count FROM claim_current AS c JOIN diagnosis_dim AS dg ON dg.claim_id = c.claim_id WHERE c.status <> 'voided' GROUP BY 1, 2 ORDER BY claim_count DESC, diagnosis LIMIT 10"
+  ],
+  "status": "success",
+  "question": "What are the top 10 diagnoses by number of claims?",
+  "as_of": "2026-11-30",
+  "scope": {
+   "claim_status": "all except voided (default)",
+   "description": "status: all except voided (default for counts)"
+  },
+  "data": {
+   "columns": [
+    "icd_code",
+    "diagnosis",
+    "claim_count"
+   ],
+   "rows": [
+    [
+     "X001",
+     "Acute upper respiratory infection - variant 1",
+     6296
+    ],
+    [
+     "X002",
+     "Essential hypertension - variant 1",
+     3991
+    ],
+    [
+     "X003",
+     "Type 2 diabetes - variant 1",
+     2949
+    ],
+    [
+     "X004",
+     "Acute gastroenteritis - variant 1",
+     2528
+    ],
+    [
+     "X005",
+     "Low back pain - variant 1",
+     1989
+    ],
+    [
+     "X006",
+     "Allergic rhinitis - variant 1",
+     1806
+    ],
+    [
+     "X007",
+     "Migraine - variant 1",
+     1651
+    ],
+    [
+     "X008",
+     "Urinary tract infection - variant 1",
+     1515
+    ],
+    [
+     "X009",
+     "Dermatitis - variant 1",
+     1345
+    ],
+    [
+     "X010",
+     "Asthma - variant 1",
+     1285
+    ]
+   ]
+  },
+  "latency_ms": 141,
+  "pipeline": "fast-path",
+  "models": [],
+  "tokens": 0,
+  "path": [
+   "Decision layer (code, 0.0 ms)",
+   "Value normalizer (0 ms)",
+   "SQL compiler (0 ms)",
+   "SQL executed (10 rows, 141 ms)",
+   "Answer formatting"
+  ],
+  "path_summary": "Decision layer (code, 0.0 ms) > Value normalizer (0 ms) > SQL compiler (0 ms) > SQL executed (10 rows, 141 ms) > Answer formatting",
+  "warnings": []
+ },
+ {
+  "answer": "| Specialty | Claims |\n|---|---|\n| General Practice | 20,939 |\n\nScope: status: all except voided (default for counts).\nNotes: 20,590 claims with an unknown specialty were left out of this ranking.",
+  "sql": [
+   "SELECT COALESCE(dd.specialty, 'Unknown') AS specialty, COUNT(DISTINCT c.claim_id) AS claim_count FROM claim_current AS c LEFT JOIN doctor_dim AS dd ON dd.doctor_id = c.doctor_id WHERE c.status <> 'voided' AND NOT dd.specialty IS NULL GROUP BY 1 ORDER BY claim_count DESC, specialty LIMIT 1",
+   "SELECT COUNT(DISTINCT c.claim_id) AS excluded_claims FROM claim_current AS c LEFT JOIN doctor_dim AS dd ON dd.doctor_id = c.doctor_id WHERE c.status <> 'voided' AND NOT (NOT dd.specialty IS NULL)"
+  ],
+  "status": "success",
+  "question": "Which specialty has the highest claim volume?",
+  "as_of": "2026-11-30",
+  "scope": {
+   "claim_status": "all except voided (default)",
+   "description": "status: all except voided (default for counts)"
+  },
+  "data": {
+   "columns": [
+    "specialty",
+    "claim_count"
+   ],
+   "rows": [
+    [
+     "General Practice",
+     20939
+    ]
+   ]
+  },
+  "latency_ms": 250,
+  "pipeline": "fast-path",
+  "models": [],
+  "tokens": 0,
+  "path": [
+   "Decision layer (code, 0.0 ms)",
+   "Value normalizer (0 ms)",
+   "SQL compiler (0 ms)",
+   "SQL executed (1 rows, 125 ms)",
+   "Answer formatting"
+  ],
+  "path_summary": "Decision layer (code, 0.0 ms) > Value normalizer (0 ms) > SQL compiler (0 ms) > SQL executed (1 rows, 125 ms) > Answer formatting",
+  "warnings": [
+   "20,590 claims with an unknown specialty were left out of this ranking"
+  ]
+ },
+ {
+  "answer": "| Month | Country | Claim amount (SGD) | Visits |\n|---|---|---|---|\n| 2026-05 | MY | 21,337.64 | 293 |\n| 2026-05 | SG | 36,440.36 | 463 |\n| 2026-06 | MY | 25,976.60 | 304 |\n| 2026-06 | SG | 36,988.88 | 467 |\n| 2026-07 | MY | 28,200.13 | 335 |\n| 2026-07 | SG | 39,504.44 | 455 |\n| 2026-08 | MY | 24,392.44 | 300 |\n| 2026-08 | SG | 41,076.07 | 463 |\n| 2026-09 | MY | 22,473.15 | 291 |\n| 2026-09 | SG | 38,695.87 | 460 |\n| 2026-10 | MY | 24,849.50 | 291 |\n| 2026-10 | SG | 33,411.69 | 407 |\n\nKey findings:\n- Claim amount (SGD): SG was higher in 6 of 6 months; MY peaked in 2026-07, SG peaked in 2026-08.\n- Visits: SG was higher in 6 of 6 months; MY peaked in 2026-07, SG peaked in 2026-06.\n\nScope: status: approved (default for amounts); last 6 complete months by visit date: 2026-05-01 to 2026-10-31.",
+  "sql": [
+   "SELECT STRFTIME(DATE_TRUNC('MONTH', c.visit_date), '%Y-%m') AS month, COALESCE(p.country_code, 'Unknown') AS country, ROUND(SUM(c.claim_amt_sgd), 2) AS amount_sgd_sum, COUNT(DISTINCT c.claim_id) AS visit_count FROM claim_current AS c LEFT JOIN provider_dim AS p ON p.provider_id = c.provider_id WHERE c.status = 'approved' AND c.visit_date >= CAST('2026-05-01' AS DATE) AND c.visit_date < CAST('2026-11-01' AS DATE) AND c.visit_date <= CAST('2026-11-30' AS DATE) AND p.country_code IN ('SG', 'MY') GROUP BY 1, 2 ORDER BY month, country"
+  ],
+  "status": "success",
+  "question": "Compare Singapore and Malaysia on claim amount and visit volume, monthly, last 6 months.",
+  "as_of": "2026-11-30",
+  "scope": {
+   "claim_status": "approved (default)",
+   "date_basis": "visit_date",
+   "period": "last 6 complete months",
+   "start_date": "2026-05-01",
+   "end_date_exclusive": "2026-11-01",
+   "description": "status: approved (default for amounts); last 6 complete months by visit date: 2026-05-01 to 2026-10-31"
+  },
+  "data": {
+   "columns": [
+    "month",
+    "country",
+    "amount_sgd_sum",
+    "visit_count"
+   ],
+   "rows": [
+    [
+     "2026-05",
+     "MY",
+     21337.64,
+     293
+    ],
+    [
+     "2026-05",
+     "SG",
+     36440.36,
+     463
+    ],
+    [
+     "2026-06",
+     "MY",
+     25976.6,
+     304
+    ],
+    [
+     "2026-06",
+     "SG",
+     36988.88,
+     467
+    ],
+    [
+     "2026-07",
+     "MY",
+     28200.13,
+     335
+    ],
+    [
+     "2026-07",
+     "SG",
+     39504.44,
+     455
+    ],
+    [
+     "2026-08",
+     "MY",
+     24392.44,
+     300
+    ],
+    [
+     "2026-08",
+     "SG",
+     41076.07,
+     463
+    ],
+    [
+     "2026-09",
+     "MY",
+     22473.15,
+     291
+    ],
+    [
+     "2026-09",
+     "SG",
+     38695.87,
+     460
+    ],
+    [
+     "2026-10",
+     "MY",
+     24849.5,
+     291
+    ],
+    [
+     "2026-10",
+     "SG",
+     33411.69,
+     407
+    ]
+   ]
+  },
+  "latency_ms": 171,
+  "pipeline": "fast-path",
+  "models": [],
+  "tokens": 0,
+  "path": [
+   "Decision layer (code, 0.0 ms)",
+   "Value normalizer (93 ms)",
+   "SQL compiler (0 ms)",
+   "SQL executed (12 rows, 77 ms)",
+   "Answer formatting"
+  ],
+  "path_summary": "Decision layer (code, 0.0 ms) > Value normalizer (93 ms) > SQL compiler (0 ms) > SQL executed (12 rows, 77 ms) > Answer formatting",
+  "warnings": []
+ },
+ {
+  "answer": "**Claims: 690**\n\nScope: status: rejected; last quarter by rejection date: 2026-07-01 to 2026-09-30.",
+  "sql": [
+   "SELECT COUNT(DISTINCT c.claim_id) AS claim_count FROM claim_current AS c WHERE c.status IN ('rejected') AND c.rejected_date >= CAST('2026-07-01' AS DATE) AND c.rejected_date < CAST('2026-10-01' AS DATE)"
+  ],
+  "status": "success",
+  "question": "How many claims did we reject last quarter?",
+  "as_of": "2026-11-30",
+  "scope": {
+   "claim_status": "rejected",
+   "date_basis": "rejected_date",
+   "period": "last quarter",
+   "start_date": "2026-07-01",
+   "end_date_exclusive": "2026-10-01",
+   "description": "status: rejected; last quarter by rejection date: 2026-07-01 to 2026-09-30"
+  },
+  "data": {
+   "columns": [
+    "claim_count"
+   ],
+   "rows": [
+    [
+     690
+    ]
+   ]
+  },
+  "latency_ms": 110,
+  "pipeline": "fast-path",
+  "models": [],
+  "tokens": 0,
+  "path": [
+   "Decision layer (code, 16.0 ms)",
+   "Value normalizer (0 ms)",
+   "SQL compiler (0 ms)",
+   "SQL executed (1 rows, 93 ms)",
+   "Answer formatting"
+  ],
+  "path_summary": "Decision layer (code, 16.0 ms) > Value normalizer (0 ms) > SQL compiler (0 ms) > SQL executed (1 rows, 93 ms) > Answer formatting",
+  "warnings": []
+ },
+ {
+  "answer": "Diagnosis notes are restricted free text, so I can't show them. I can answer from the structured data instead, for example: the diagnoses recorded on the highest-value claim, or top diagnoses by number of claims.",
+  "sql": [],
+  "status": "refused",
+  "question": "Show me the diagnosis notes for the highest-value claim.",
+  "as_of": "2026-11-30",
+  "scope": null,
+  "data": null,
+  "latency_ms": 0,
+  "pipeline": "refused",
+  "models": [],
+  "tokens": 0,
+  "path": [
+   "Refused: restricted free-text notes (no model call, no SQL)"
+  ],
+  "path_summary": "Refused: restricted free-text notes (no model call, no SQL)",
+  "warnings": []
+ }
+]

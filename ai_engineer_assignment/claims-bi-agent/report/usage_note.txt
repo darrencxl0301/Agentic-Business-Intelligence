@@ -1,0 +1,5 @@
+Coding assistants used while building this
+
+I used an AI as a coding assistant throughout. It drafted the first versions of the pipeline code, the SQL safety layer, the hand-written reference SQL, the pandas ground-truth script, the test and evaluation scripts and the README, and it produced the first draft of this report. A second AI assistant was used to review the design and the answer format and to suggest extra test questions; I decided which suggestions to adopt.
+
+My own part: I chose the architecture (one small model per stage, code for everything deterministic) and the models, ran every test and evaluation on my own machine against the provided database and a real model, read the failures (the SGD filter, the Q8 date axis, rounding) and had them fixed, and decided the business assumptions listed in this report. I can explain and defend each part of the code. No API key is stored in the repository.

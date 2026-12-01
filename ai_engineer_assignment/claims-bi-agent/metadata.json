@@ -1,0 +1,116 @@
+{
+  "tables": [
+    {
+      "name": "claim_current",
+      "kind": "view (use this for every claim question)",
+      "description": "One row per claim: the latest version known at the as-of date, with a derived status and amounts converted to SGD",
+      "primary_key": "claim_id",
+      "foreign_keys": ["provider_id -> provider_dim", "doctor_id -> doctor_dim"],
+      "columns": {
+        "claim_id": "Unique claim identifier",
+        "provider_id": "Provider; 0 or an id missing from provider_dim means unknown provider",
+        "doctor_id": "Doctor (NULL when unknown)",
+        "visit_date": "Date of the visit; a few values are in the future (data errors)",
+        "approved_date": "Date the claim was approved (NULL if not approved)",
+        "rejected_date": "Date the claim was rejected (NULL if never rejected)",
+        "voided_date": "Date the claim was voided (NULL if not voided)",
+        "status": "approved | rejected | voided | pending (voided beats approved beats rejected)",
+        "currency_code": "Currency of the visit: SGD, MYR or IDR",
+        "currency_rate": "Local currency units per 1 SGD",
+        "claim_amt": "Claim amount in the visit currency",
+        "grand_total": "Claim amount plus extra charges, in the visit currency",
+        "claim_amt_sgd": "claim_amt converted to SGD (use this for money questions)",
+        "grand_total_sgd": "grand_total converted to SGD",
+        "visit_type": "1 Sickness, 2 Injury, 999 Not Applicable"
+      },
+      "keywords": ["claim", "claims", "approved", "rejected", "voided", "amount", "claim size", "visit", "visits", "cost", "spend", "currency", "SGD"]
+    },
+    {
+      "name": "provider_dim",
+      "kind": "view",
+      "description": "Healthcare providers (clinics, hospitals, dental) with readable type and region; duplicate records share a canonical_provider_id",
+      "primary_key": "provider_id",
+      "foreign_keys": [],
+      "columns": {
+        "provider_id": "Provider record id",
+        "canonical_provider_id": "Id of the de-duplicated provider (use for counting and grouping providers)",
+        "canonical_name": "Name of the de-duplicated provider",
+        "provider_type": "GP, Specialist, Dental or Hospital",
+        "country_code": "SG, MY, ID or VN",
+        "region": "Central, East, North, South or West"
+      },
+      "keywords": ["provider", "clinic", "hospital", "dental", "GP", "country", "region", "type", "Singapore", "Malaysia", "Indonesia", "Vietnam"]
+    },
+    {
+      "name": "doctor_dim",
+      "kind": "view",
+      "description": "Doctors and their specialty",
+      "primary_key": "doctor_id",
+      "foreign_keys": [],
+      "columns": {"doctor_id": "Doctor id", "name": "Doctor name (names repeat across different ids)",
+                  "specialty": "General Practice, Cardiology, Dermatology or Orthopaedics"},
+      "keywords": ["doctor", "specialty", "specialist", "cardiology", "dermatology", "orthopaedics", "general practice"]
+    },
+    {
+      "name": "diagnosis_dim",
+      "kind": "view",
+      "description": "Diagnoses on each claim, de-duplicated, with ICD code and description (the free-text notes are not available)",
+      "primary_key": "claim_id + icd_id",
+      "foreign_keys": ["claim_id -> claim_current"],
+      "columns": {"claim_id": "Claim", "icd_id": "ICD record id", "icd_code": "ICD code", "diagnosis": "Diagnosis description"},
+      "keywords": ["diagnosis", "diagnoses", "ICD", "condition", "illness", "disease"]
+    },
+    {
+      "name": "claim_drug",
+      "kind": "raw table",
+      "description": "Drugs prescribed on a claim; cost is in the claim's visit currency",
+      "primary_key": "",
+      "foreign_keys": ["claim_id -> claim_current", "drug_id -> drug"],
+      "columns": {"claim_id": "Claim", "drug_id": "Drug", "qty": "Quantity", "cost": "Cost in the visit currency (divide by claim_current.currency_rate for SGD)"},
+      "keywords": ["drug", "medicine", "prescription", "quantity", "pharmacy"]
+    },
+    {
+      "name": "drug",
+      "kind": "raw table",
+      "description": "Drug master list",
+      "primary_key": "drug_id",
+      "foreign_keys": [],
+      "columns": {"drug_id": "Drug id", "name": "Drug name", "type": "Code: 001 Generic, 002 Proprietary, 999 Unknown (see lookup)"},
+      "keywords": ["drug", "drugs", "generic", "proprietary", "master"]
+    },
+    {
+      "name": "ref_icd",
+      "kind": "raw table",
+      "description": "ICD reference list",
+      "primary_key": "icd_id",
+      "foreign_keys": [],
+      "columns": {"icd_id": "ICD record id", "icd_code": "ICD code", "descr": "Description"},
+      "keywords": ["ICD", "diagnosis reference"]
+    },
+    {
+      "name": "lookup",
+      "kind": "raw table",
+      "description": "Code to label lookup for PROVIDER_TYPE, PROVIDER_REGION, SPECIALTY, VISIT_TYPE, DRUG_TYPE",
+      "primary_key": "type + value",
+      "foreign_keys": [],
+      "columns": {"type": "Lookup group", "value": "Code (text, zero padded for some groups)", "descr": "Label"},
+      "keywords": ["lookup", "code", "label"]
+    },
+    {
+      "name": "claim",
+      "kind": "raw table (avoid)",
+      "description": "Every version of every claim; the same claim_id appears up to 3 times. Prefer claim_current",
+      "primary_key": "claim_id + loaded_at",
+      "foreign_keys": [],
+      "columns": {"claim_id": "Claim", "loaded_at": "When this version was loaded", "approved_on": "approval timestamp", "rejected_on": "rejection timestamp", "voided_on": "void timestamp"},
+      "keywords": ["history", "versions", "raw"]
+    }
+  ],
+  "join_relationships": [
+    {"table1": "claim_current", "table2": "provider_dim", "left_key": "provider_id", "right_key": "provider_id", "join_type": "left", "description": "Provider of the claim; unknown providers have no match"},
+    {"table1": "claim_current", "table2": "doctor_dim", "left_key": "doctor_id", "right_key": "doctor_id", "join_type": "left", "description": "Doctor of the claim"},
+    {"table1": "claim_current", "table2": "diagnosis_dim", "left_key": "claim_id", "right_key": "claim_id", "join_type": "inner", "description": "Diagnoses; a claim can have several, so count DISTINCT claim_id"},
+    {"table1": "claim_drug", "table2": "claim_current", "left_key": "claim_id", "right_key": "claim_id", "join_type": "inner", "description": "Drugs prescribed on a claim"},
+    {"table1": "claim_drug", "table2": "drug", "left_key": "drug_id", "right_key": "drug_id", "join_type": "inner", "description": "Drug master data"}
+  ]
+}
