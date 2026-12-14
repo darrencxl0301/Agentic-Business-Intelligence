@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+claims.duckdb
+traces/
+report/usage_note.txt
