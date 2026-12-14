@@ -124,6 +124,7 @@ Evaluation results (expected values, pass/fail) are never part of this output. T
 ## Quick Start
 
 Requires **Python 3.10 or newer** (developed on 3.13) and the `claims.duckdb` file. Dependencies: `duckdb`, `sqlglot`, `openai`.
+The assignment brief, the database, its CSV extracts and the starter kit belong to the assignment provider and are **not included** in this repository; point `CLAIMS_DB` at your own copy of a database with the same schema. The evaluation scripts that recompute answers from the CSV files (`evaluation/`, `tests/test_decision.py`) also need that folder.
 The steps below were run in a fresh virtual environment; no model call is needed for `check_contract.py`.
 
 ```bash

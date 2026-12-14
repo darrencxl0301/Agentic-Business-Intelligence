@@ -1,0 +1,6 @@
+# Material supplied by the assignment provider (brief, database, CSV extracts, starter kit): not part of this repository
+ai_engineer_assignment/Claims_BI_Agent_Take_Home_Assignment.pdf
+ai_engineer_assignment/*.duckdb
+ai_engineer_assignment/csv/
+ai_engineer_assignment/starter/
+ai_engineer_assignment/schema.sql
